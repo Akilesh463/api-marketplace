@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>My Purchases</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+
+<div class="container">
+
+<a class="navbar-brand fw-bold">API Marketplace</a>
+
+<div class="ms-auto">
+
+<button class="btn btn-outline-light me-2"
+onclick="goMarketplace()">Marketplace</button>
+
+<button class="btn btn-outline-light me-2"
+onclick="goPurchases()">My Purchases</button>
+
+<button class="btn btn-outline-light me-2"
+onclick="goSeller()">Seller</button>
+
+<button class="btn btn-danger"
+onclick="logout()">Logout</button>
+
+</div>
+
+</div>
+
+</nav>
+
+<div class="container mt-4">
+
+<h2 class="mb-4">My Purchases</h2>
+<ul id="purchases" class="list-group"></ul>
+
+<script>
+// Protect page from unauthorized access
+if(!localStorage.getItem("token")){
+    window.location.href="login.html";
+}
+
+function logout(){
+    localStorage.removeItem("token");
+    window.location.href="login.html";
+}
+
+function goMarketplace(){
+    window.location.href="marketplace.html";
+}
+
+function goSeller(){
+    window.location.href="seller.html";
+}
+
+function goPurchases(){
+    window.location.href="mypurchases.html";
+}
+
+
+async function loadPurchases(){
+
+    const response = await fetch("http://127.0.0.1:5000/my-purchases",{
+
+        headers:{
+            "Authorization":"Bearer "+localStorage.getItem("token")
+        }
+
+    });
+
+    const data = await response.json();
+
+    const list=document.getElementById("purchases");
+    list.innerHTML="";
+
+    data.forEach(p=>{
+        const li=document.createElement("li");
+        li.className="list-group-item";
+
+        li.innerHTML=`
+            ${p.title} - ₹${p.price}
+            <a href="${p.file_url}" target="_blank"
+            class="btn btn-sm btn-primary float-end">Download</a>
+        `;
+
+        list.appendChild(li);
+    });
+
+}
+
+loadPurchases();
+
+</script>
+
+</body>
+</html>

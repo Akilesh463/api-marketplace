@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Marketplace Dashboard</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="container mt-4">
+
+<h2>Marketplace Dashboard</h2>
+
+<button class="btn btn-danger mb-3" onclick="logout()">Logout</button>
+
+<h4>Add Product</h4>
+
+<input id="title" class="form-control mb-2" placeholder="Title">
+<input id="price" class="form-control mb-2" placeholder="Price">
+<input id="category" class="form-control mb-2" placeholder="Category">
+<input id="file_url" class="form-control mb-2" placeholder="File URL">
+
+<button class="btn btn-primary" onclick="addProduct()">Add Product</button>
+
+<hr>
+
+<h4>Search</h4>
+<input id="search" class="form-control mb-3" placeholder="Search title">
+<button class="btn btn-secondary mb-3" onclick="getProducts()">Load Products</button>
+
+<ul id="products" class="list-group"></ul>
+
+<script>
+
+function logout(){
+    localStorage.removeItem("token");
+    window.location.href="login.html";
+}
+
+async function addProduct(){
+
+    const token = localStorage.getItem("token");
+
+    await fetch("http://127.0.0.1:5000/products",{
+
+        method:"POST",
+
+        headers:{
+            "Content-Type":"application/json",
+            "Authorization":"Bearer "+token
+        },
+
+        body:JSON.stringify({
+            title:title.value,
+            price:price.value,
+            category:category.value,
+            file_url:file_url.value
+        })
+
+    });
+
+    alert("Product Added!");
+    getProducts();
+}
+
+async function deleteProduct(id){
+
+    const token = localStorage.getItem("token");
+
+    await fetch(`http://127.0.0.1:5000/products/${id}`,{
+
+        method:"DELETE",
+
+        headers:{
+            "Authorization":"Bearer "+token
+        }
+
+    });
+
+    getProducts();
+}
+
+async function getProducts(){
+
+    const searchValue=document.getElementById("search").value;
+
+    let url="http://127.0.0.1:5000/products";
+
+    if(searchValue){
+        url+=`?search=${searchValue}`;
+    }
+
+    const response=await fetch(url);
+
+    const data=await response.json();
+
+    const list=document.getElementById("products");
+    list.innerHTML="";
+
+    data.forEach(p=>{
+        const li=document.createElement("li");
+        li.className="list-group-item";
+
+        li.innerHTML=`
+            ${p.title} - ₹${p.price}
+            <button class="btn btn-sm btn-danger float-end"
+            onclick="deleteProduct(${p.id})">Delete</button>
+        `;
+
+        list.appendChild(li);
+    });
+}
+
+</script>
+
+</body>
+</html>
